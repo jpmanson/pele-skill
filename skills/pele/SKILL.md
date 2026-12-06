@@ -114,6 +114,7 @@ An `unsupported-diagram` receipt also has `hint` and `suggest`:
 | `--font-size <px>` | Base font size |
 | `--font <family>` | Label font |
 | `--id-prefix <str>` | Unique prefix when more than one SVG will share a page |
+| `--monospace <parts>` | Monospace font, sized to fit, for code-like text: comma list of `members` (class), `attributes` (ER), `files` (treeView), `messages` (sequence), or `all` |
 | `--static-colors` | Resolve the CSS custom properties to plain colors. Required before converting to PNG or PDF |
 
 Stdout stays the SVG (or HTML). The receipt is always the last JSON line on stderr.

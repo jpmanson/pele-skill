@@ -108,6 +108,20 @@ if (flat.status !== 0 || !flatReceipt.staticColors || /var\(/.test(flatBody) || 
   process.exit(1);
 }
 
+// --monospace must reach Pele: members in monospace widen the class box.
+const mono = run(['--monospace', 'members', join(skillRoot, 'examples/types/class.mmd'), join(outDir, 'mono.svg')]);
+const monoReceipt = receipt(mono);
+const plainClass = rendered.find(({ type }) => type === 'class');
+if (mono.status !== 0 || monoReceipt.monospace?.[0] !== 'members' || monoReceipt.width === plainClass.width) {
+  console.error(monoReceipt, 'plain width:', plainClass.width);
+  process.exit(1);
+}
+const monoBad = run(['--monospace', 'nodes', join(skillRoot, 'examples/types/class.mmd')]);
+if (monoBad.status === 0 || receipt(monoBad).code !== 'usage') {
+  console.error(receipt(monoBad));
+  process.exit(1);
+}
+
 const bad = run([join(skillRoot, 'examples/broken.mmd'), join(outDir, 'bad.svg')]);
 const badReceipt = receipt(bad);
 if (bad.status === 0 || badReceipt.ok !== false || badReceipt.code !== 'syntax' || !badReceipt.line) {
