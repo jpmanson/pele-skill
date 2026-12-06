@@ -64,7 +64,7 @@ Flowcharts and sequences are a small part of the 32 types. These five come from 
 - npm
 - No Chromium and no Python
 
-The script installs `pele@1.6.0` into the skill directory on first run if `node_modules/pele` is missing. Install it yourself with `npm install` inside `skills/pele/` (or inside the installed skill folder). Do not install it into the project you are diagramming.
+The script installs `pele@1.13.0` into the skill directory on first run if `node_modules/pele` is missing. Install it yourself with `npm install` inside `skills/pele/` (or inside the installed skill folder). Do not install it into the project you are diagramming.
 
 ## Install
 
@@ -135,7 +135,7 @@ node scripts/render.mjs --html examples/sequence.mmd /tmp/sequence.html
 SVG (or HTML) goes to the output path. A one-line JSON receipt goes to stderr:
 
 ```json
-{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/tmp/flowchart.svg","html":false,"pele":"1.6.0"}
+{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/tmp/flowchart.svg","html":false,"pele":"1.13.0"}
 ```
 
 A syntax error exits 1 and names the line:
@@ -155,7 +155,7 @@ The README figures are a separate export. `render.mjs` keeps CSS variables so a 
 ```text
 skills/pele/
   SKILL.md                 # instructions the agent loads
-  package.json             # pins pele@1.6.0
+  package.json             # pins pele@1.13.0
   scripts/render.mjs       # Mermaid file -> SVG or HTML; --types lists the 32 types
   scripts/catalog.mjs      # type, exact header, and use for each type
   scripts/export-readme.mjs

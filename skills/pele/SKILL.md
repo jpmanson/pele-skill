@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Node.js 20+ and npm. No browser. For Claude Code, Hermes Agent, and OpenCode.
 metadata:
   author: "Juan Pablo Manson"
-  version: "0.4.0"
+  version: "0.5.0"
   "opencode/slash": "true"
 ---
 
@@ -84,7 +84,7 @@ node scripts/render.mjs --html INPUT.mmd OUTPUT.html
 Success on stderr:
 
 ```json
-{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/abs/OUTPUT.svg","html":false,"pele":"1.6.0"}
+{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/abs/OUTPUT.svg","html":false,"pele":"1.13.0"}
 ```
 
 Failure on stderr, exit 1 (exit 2 if Pele could not be installed):
@@ -114,6 +114,7 @@ An `unsupported-diagram` receipt also has `hint` and `suggest`:
 | `--font-size <px>` | Base font size |
 | `--font <family>` | Label font |
 | `--id-prefix <str>` | Unique prefix when more than one SVG will share a page |
+| `--monospace <parts>` | Monospace font, sized to fit, for code-like text: comma list of `members` (class), `attributes` (ER), `files` (treeView), `messages` (sequence), or `all` |
 | `--static-colors` | Resolve the CSS custom properties to plain colors. Required before converting to PNG or PDF |
 
 Stdout stays the SVG (or HTML). The receipt is always the last JSON line on stderr.

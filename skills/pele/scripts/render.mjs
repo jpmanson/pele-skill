@@ -30,6 +30,9 @@ Options:
   --font-size <px>     Base font size (Pele default 16)
   --font <family>      Label font (Pele default sans-serif)
   --id-prefix <str>    Prefix for title/desc ids (default pele)
+  --monospace <parts>  Draw these parts in the monospace font, sized to fit. Comma list of
+                       members (class), attributes (ER), files (treeView), messages
+                       (sequence), or all
   --static-colors      Replace CSS custom properties with their fallback colors, so
                        rsvg-convert, ImageMagick, Inkscape and PDF tools that ignore
                        var() do not paint fills black. Use before converting to PNG/PDF.
@@ -47,6 +50,7 @@ function parseArgs(argv) {
     fontSize: undefined,
     font: undefined,
     idPrefix: 'pele',
+    monospace: undefined,
     staticColors: false,
     help: false,
     positional: [],
@@ -69,6 +73,7 @@ function parseArgs(argv) {
     else if (arg === '--font-size') opts.fontSize = numberFlag(arg, next());
     else if (arg === '--font') opts.font = next();
     else if (arg === '--id-prefix') opts.idPrefix = next();
+    else if (arg === '--monospace') opts.monospace = monospaceFlag(next());
     else if (arg === '--static-colors') opts.staticColors = true;
     else if (arg === '-h' || arg === '--help') opts.help = true;
     else if (arg === '-') opts.positional.push(arg);
@@ -84,6 +89,21 @@ function numberFlag(flag, value) {
     fail({ code: 'usage', message: `${flag} expects a positive number, got ${value}` });
   }
   return n;
+}
+
+const monospaceParts = ['members', 'attributes', 'files', 'messages'];
+
+function monospaceFlag(value) {
+  if (value === 'all') return [...monospaceParts];
+  const parts = [...new Set(value.split(',').map((part) => part.trim()).filter(Boolean))];
+  const unknown = parts.filter((part) => !monospaceParts.includes(part));
+  if (!parts.length || unknown.length) {
+    fail({
+      code: 'usage',
+      message: `--monospace expects all or a comma list of ${monospaceParts.join(', ')}, got ${value}`,
+    });
+  }
+  return parts;
 }
 
 function stripFence(text) {
@@ -234,6 +254,7 @@ async function main() {
   if (opts.maxWidth != null) options.maxWidth = opts.maxWidth;
   if (opts.fontSize != null) options.fontSize = opts.fontSize;
   if (opts.font) options.fontFamily = opts.font;
+  if (opts.monospace) options.monospace = opts.monospace;
 
   let rendered;
   try {
@@ -278,6 +299,7 @@ async function main() {
     output: outputPath,
     html: asHtml,
     staticColors: opts.staticColors,
+    monospace: opts.monospace ?? null,
     pele: version,
   }));
 }
