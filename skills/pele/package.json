@@ -13,6 +13,6 @@
     "readme": "node scripts/export-readme.mjs"
   },
   "dependencies": {
-    "pele": "1.6.0"
+    "pele": "1.13.0"
   }
 }

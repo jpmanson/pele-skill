@@ -84,7 +84,7 @@ node scripts/render.mjs --html INPUT.mmd OUTPUT.html
 Success on stderr:
 
 ```json
-{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/abs/OUTPUT.svg","html":false,"pele":"1.6.0"}
+{"ok":true,"type":"flowchart","width":180,"height":80,"bytes":1200,"output":"/abs/OUTPUT.svg","html":false,"pele":"1.13.0"}
 ```
 
 Failure on stderr, exit 1 (exit 2 if Pele could not be installed):

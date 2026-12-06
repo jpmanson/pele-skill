@@ -1,6 +1,6 @@
 # Diagram types
 
-Pele 1.6.0 renders every diagram type built into Mermaid 12.1.0: 32 user types plus `info`. Its parsers track Mermaid's specs; the layout and look are Pele's, not mermaid.js.
+Pele 1.13.0 renders every diagram type built into Mermaid 12.1.0: 32 user types plus `info`. Its parsers track Mermaid's specs; the layout and look are Pele's, not mermaid.js.
 
 The source of truth is `scripts/catalog.mjs`. `node scripts/render.mjs --types` prints it as JSON. `npm run smoke` checks the catalog against Pele's own type list and renders every example below.
 
