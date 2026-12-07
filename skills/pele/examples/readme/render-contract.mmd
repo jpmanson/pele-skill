@@ -1,0 +1,32 @@
+%% pele: {"monospace":["members"]}
+classDiagram
+  direction LR
+  class Flags {
+    --html
+    --responsive
+    --fixed
+    --max-width px
+    --font-size px
+    --font family
+    --id-prefix str
+    --monospace parts
+    --static-colors
+  }
+  class Receipt {
+    ok: true
+    type: string
+    width: number
+    height: number
+    bytes: number
+    output: path
+    pele: version
+  }
+  class Failure {
+    ok: false
+    code: syntax | semantic | usage
+    line: number
+    column: number
+    snippet: string
+  }
+  Flags --> Receipt : exit 0
+  Flags --> Failure : exit 1
