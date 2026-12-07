@@ -32,6 +32,7 @@ const THEME = {
   '--pele-critical': '#af3029',
   '--pele-font': 'sans-serif',
   '--pele-font-mono': 'ui-monospace, monospace',
+  '--_fm': 'ui-monospace, monospace',
 };
 const series = ['#4c78a8', '#f58518', '#54a24b', '#e45756', '#72b7b2', '#eeca3b', '#b279a2', '#9d755d'];
 for (let i = 0; i < series.length; i++) {
@@ -39,13 +40,27 @@ for (let i = 0; i < series.length; i++) {
   THEME[`--_series-${i + 1}`] = series[i];
 }
 
+// THEME wins. Other private variables (--_tw, --_hw, --_fm: weights and the mono
+// font) resolve through the declarations Pele puts on the root <svg style>.
+function rootDefs(svg) {
+  const defs = new Map();
+  const root = svg.match(/<svg\b[^>]*\bstyle="([^"]*)"/);
+  for (const decl of root ? root[1].split(';') : []) {
+    const at = decl.indexOf(':');
+    if (at > 0) defs.set(decl.slice(0, at).trim(), decl.slice(at + 1).trim());
+  }
+  return defs;
+}
+
 function resolveVars(text) {
+  const defs = rootDefs(text);
   let prev = '';
   let out = text;
   for (let n = 0; n < 8 && out !== prev; n++) {
     prev = out;
     out = out.replace(/var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([^)]*))?\)/g, (_, name, fallback) => {
       if (THEME[name]) return THEME[name];
+      if (defs.has(name)) return defs.get(name);
       return fallback ? fallback.trim() : '#100f0f';
     });
   }
@@ -110,11 +125,27 @@ const require = createRequire(join(skillRoot, 'package.json'));
 const pele = await import(pathToFileURL(require.resolve('pele')).href);
 mkdirSync(outDir, { recursive: true });
 
+// A source may set extra render options on one line: %% pele: {"monospace":["members"]}
+function sourceOptions(name, source) {
+  const line = source.match(/^%%\s*pele:\s*(\{.*\})\s*$/m);
+  if (!line) return {};
+  try {
+    return JSON.parse(line[1]);
+  } catch (error) {
+    throw new Error(`${name}: bad %% pele: options (${error.message})`);
+  }
+}
+
 const files = readdirSync(srcDir).filter((name) => name.endsWith('.mmd')).sort();
 const rendered = [];
 for (const name of files) {
   const source = readFileSync(join(srcDir, name), 'utf8');
-  const result = pele.render(source, { responsive: false, idPrefix: name.replace(/\.mmd$/, ''), fontFamily: 'sans-serif' });
+  const result = pele.render(source, {
+    ...sourceOptions(name, source),
+    responsive: false,
+    idPrefix: name.replace(/\.mmd$/, ''),
+    fontFamily: 'sans-serif',
+  });
   const svg = bake(result.svg, result.width, result.height);
   const out = join(outDir, name.replace(/\.mmd$/, '.svg'));
   writeFileSync(out, svg);
