@@ -24,15 +24,21 @@ Write a `.mmd` file, render it, and branch on the result. Green is a file. Red i
 
 One call. Pele returns an SVG, or the line and column of the syntax error.
 
+<p align="center">
+  <img src="docs/images/render-contract.svg" alt="Class diagram of render.mjs: its flags lead to a receipt on exit 0 or a failure with line and column on exit 1" width="633">
+</p>
+
+The whole contract of `render.mjs`: flags in, a JSON receipt or a failure out. The members are set in monospace with `--monospace members`, new in 0.5.0.
+
 ## Beyond flowcharts
 
 Flowcharts and sequences are a small part of the 32 types. These five come from the same skill, and their sources are in the same folder.
 
 <p align="center">
-  <img src="docs/images/release-train.svg" alt="Git graph of this skill's history: types and fix branches merged into main, tagged v0.1, v0.2, and v1.0" width="601">
+  <img src="docs/images/release-train.svg" alt="Git graph of this skill's history: the plugin, the static-colors and Pele 1.13 branches merged into main, tagged v0.5.0" width="656">
 </p>
 
-`gitGraph`: branches, merges, tags, and highlighted or reverted commits.
+`gitGraph`: this repository's own history, with branches, merges, highlighted release commits and a tag.
 
 <p align="center">
   <img src="docs/images/diagram-flow.svg" alt="Sankey diagram of agents flowing into diagram types and then into SVG or HTML output" width="680">
@@ -144,6 +150,18 @@ A syntax error exits 1 and names the line:
 {"ok":false,"code":"syntax","line":2,"column":5,"snippet":"..."}
 ```
 
+Flags:
+
+| Flag | Use |
+|---|---|
+| `--html` | Standalone HTML page instead of raw SVG. Also implied by a `.html` output path |
+| `--responsive` / `--fixed` | SVG shrinks to its container, or keeps its pixel size. Files default to fixed |
+| `--max-width <px>` | Layout width hint. Can turn a wide `LR` flowchart vertical |
+| `--font-size <px>`, `--font <family>` | Base font size and label font |
+| `--id-prefix <str>` | Unique ids when several SVGs share one page |
+| `--monospace <parts>` | Monospace font, sized to fit: `members` (class), `attributes` (ER), `files` (treeView), `messages` (sequence), or `all` |
+| `--static-colors` | Replace CSS variables with literal colors. Use before converting to PNG or PDF: `rsvg-convert`, ImageMagick and most PDF tools paint `var()` fills black |
+
 `--check` only loads Pele and prints its version. `--types` prints every supported type with its exact header and an example path. `npm run smoke` renders one example per type, checks the catalog against Pele's type list, and asserts that `examples/broken.mmd` still fails.
 
 Agents should follow `skills/pele/SKILL.md`: write a `.mmd` file, run the script, fix `syntax` / `semantic` errors from the receipt, and hand back the absolute path. They should not call mermaid-cli and should not add an MCP server for this.
@@ -176,9 +194,9 @@ npm run smoke
 npm run readme
 ```
 
-`npm run smoke` must exit 0. It renders `examples/flowchart.mmd` and `examples/sequence.mmd`, checks an HTML wrap, strips a markdown fence from stdin, and requires `examples/broken.mmd` to fail with `code: "syntax"`.
+`npm run smoke` must exit 0. It checks the catalog against Pele's type list, renders one example per type, checks an HTML wrap, strips a markdown fence from stdin, checks that `--static-colors` leaves no `var()` and that `--monospace` reaches Pele, and requires `examples/broken.mmd` to fail with `code: "syntax"`.
 
-`npm run readme` rewrites `docs/images/*.svg` from `examples/readme/`. Commit both the sources and the SVGs.
+`npm run readme` rewrites `docs/images/*.svg` from `examples/readme/`. Commit both the sources and the SVGs. A source can pass extra Pele options on one comment line, such as `%% pele: {"monospace":["members"]}`.
 
 CI runs the smoke command on Node 22 (`.github/workflows/check.yml`).
 
